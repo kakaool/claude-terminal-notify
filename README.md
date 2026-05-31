@@ -1,0 +1,98 @@
+# claude-terminal-notify
+
+Claude Code Stop hook：当 Claude 停止输出等待输入时，弹出 macOS 系统通知，**点击通知精准跳回对应 Terminal Tab**。
+
+适合同时开多个 Claude Code 会话的场景。
+
+## 效果
+
+- 通知显示项目名 + 路径，一眼知道是哪个会话
+- 点击通知 → 精准切换到 Claude Code 所在的 Terminal 窗口和 Tab
+- 支持多窗口 + 多 Tab 场景
+
+## 环境要求
+
+- macOS + Apple Terminal
+- [Homebrew](https://brew.sh)
+- Claude Code
+
+## 安装
+
+```bash
+git clone https://github.com/kakaool/claude-terminal-notify.git
+cd claude-terminal-notify
+bash install.sh
+```
+
+安装脚本会自动完成：
+1. 安装 `terminal-notifier`（via Homebrew）
+2. 编译并注册 `ClaudeTermSwitch.app`（处理 `claude-jump://` URL scheme）
+3. 将 hook 脚本写入 `~/.claude/hooks/notify-stop.sh`
+
+### 手动配置（两步，各一次）
+
+**① 添加 Stop hook 到 `~/.claude/settings.json`：**
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/notify-stop.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+**② macOS 权限：**
+
+- 系统设置 → 通知 → **terminal-notifier** → 改为「横幅」
+- 首次点击通知时，系统会询问是否允许 ClaudeTermSwitch 控制 Terminal → **允许**
+
+### 验证
+
+```bash
+bash ~/.claude/hooks/notify-stop.sh
+```
+
+收到通知并能精准跳回 Tab 即安装成功。
+
+## 工作原理
+
+```
+Claude Code 停止输出
+      ↓
+notify-stop.sh 沿进程树找 Claude Code 的 TTY（如 ttys026）
+      ↓
+terminal-notifier 发送通知，URL 携带 TTY：claude-jump://ttys026
+      ↓
+用户点击通知
+      ↓
+ClaudeTermSwitch.app 实时遍历所有 Terminal 窗口/Tab，匹配 TTY
+      ↓
+精准切换到对应窗口和 Tab
+```
+
+用 TTY 作为稳定标识符，避免了 window index 在用户切换窗口后失效的问题。
+
+## 文件结构
+
+```
+claude-terminal-notify/
+├── install.sh                          # 一键安装脚本
+├── hooks/
+│   └── notify-stop.sh                  # Claude Code Stop hook
+└── scripts/
+    └── ClaudeTermSwitch.applescript    # URL handler App 源码
+```
+
+## License
+
+MIT
