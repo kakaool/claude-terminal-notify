@@ -1,6 +1,6 @@
 # claude-terminal-notify
 
-Claude Code Stop hook：当 Claude 停止输出等待输入时，弹出 macOS 系统通知，**点击通知精准跳回对应 Terminal Tab**。
+Claude Code hook：当 Claude 停止输出或需要你做决定时，弹出 macOS 系统通知，**点击通知精准跳回对应 Terminal Tab**。
 
 适合同时开多个 Claude Code 会话的场景。
 
@@ -9,6 +9,7 @@ Claude Code Stop hook：当 Claude 停止输出等待输入时，弹出 macOS �
 - 通知显示项目名 + 路径，一眼知道是哪个会话
 - 点击通知 → 精准切换到 Claude Code 所在的 Terminal 窗口和 Tab
 - 支持多窗口 + 多 Tab 场景
+- **两种场景均触发**：Claude 回复结束（Stop）和 Claude 需要用户确认（Notification）
 
 ## 环境要求
 
@@ -31,7 +32,7 @@ bash install.sh
 
 ### 手动配置（两步，各一次）
 
-**① 添加 Stop hook 到 `~/.claude/settings.json`：**
+**① 添加 hook 到 `~/.claude/settings.json`：**
 
 ```json
 {
@@ -46,10 +47,24 @@ bash install.sh
           }
         ]
       }
+    ],
+    "Notification": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/notify-stop.sh"
+          }
+        ]
+      }
     ]
   }
 }
 ```
+
+- `Stop`：Claude 回复结束时触发
+- `Notification`：Claude 需要用户确认（权限弹框、选项询问）时触发
 
 **② macOS 权限：**
 
