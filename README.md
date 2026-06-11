@@ -79,6 +79,21 @@ bash ~/.claude/hooks/notify-stop.sh
 
 收到通知并能精准跳回 Tab 即安装成功。
 
+## 卸载
+
+```bash
+bash uninstall.sh
+```
+
+卸载脚本会自动完成：
+1. 移除 hook 脚本 `~/.claude/hooks/notify-stop.sh`
+2. 注销并删除 `~/Applications/ClaudeTermSwitch.app`
+
+为避免误删你的其它配置，以下两步需手动完成：
+
+- 从 `~/.claude/settings.json` 的 `hooks` 字段中删除指向 `notify-stop.sh` 的 `Stop` / `Notification` 配置
+- `terminal-notifier` 由 Homebrew 安装，如不再需要可自行移除：`brew uninstall terminal-notifier`
+
 ## 工作原理
 
 ```
@@ -102,6 +117,7 @@ ClaudeTermSwitch.app 实时遍历所有 Terminal 窗口/Tab，匹配 TTY
 ```
 claude-terminal-notify/
 ├── install.sh                          # 一键安装脚本
+├── uninstall.sh                        # 一键卸载脚本
 ├── hooks/
 │   └── notify-stop.sh                  # Claude Code Stop hook
 └── scripts/
