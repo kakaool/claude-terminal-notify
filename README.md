@@ -112,6 +112,29 @@ ClaudeTermSwitch.app 实时遍历所有 Terminal 窗口/Tab，匹配 TTY
 
 用 TTY 作为稳定标识符，避免了 window index 在用户切换窗口后失效的问题。
 
+## 超时抑制（5 分钟没点就别再烦你）
+
+同一个“悬而未决的等待状态”从首次通知起计时：
+
+- **5 分钟内**：照常（重复）提醒。
+- **超过 5 分钟仍未处理**：不再对该等待状态发通知。
+- **安静一段时间后又来新事件**：视为新的完成/等待，重置计时窗口并重新提醒。
+
+状态按 TTY 记在 `~/.claude/.notify-state/`。可调环境变量：
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `SUPPRESS_AFTER` | `300` | 抑制阈值（秒） |
+| `NOTIFY_STATE_DIR` | `~/.claude/.notify-state` | 状态目录 |
+| `NOTIFY_NOW` | 当前时间 | 注入 epoch 秒，用于测试 |
+| `NOTIFY_DRY_RUN` | — | `=1` 时不弹通知，只打印 `NOTIFY`/`SUPPRESS` |
+
+验证逻辑（无需 GUI）：
+
+```bash
+bash tests/notify-suppress-test.sh
+```
+
 ## 文件结构
 
 ```
@@ -119,9 +142,11 @@ claude-terminal-notify/
 ├── install.sh                          # 一键安装脚本
 ├── uninstall.sh                        # 一键卸载脚本
 ├── hooks/
-│   └── notify-stop.sh                  # Claude Code Stop hook
-└── scripts/
-    └── ClaudeTermSwitch.applescript    # URL handler App 源码
+│   └── notify-stop.sh                  # Claude Code Stop hook（含超时抑制）
+├── scripts/
+│   └── ClaudeTermSwitch.applescript    # URL handler App 源码
+└── tests/
+    └── notify-suppress-test.sh         # 超时抑制逻辑的命令行验证
 ```
 
 ## License
